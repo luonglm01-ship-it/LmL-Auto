@@ -1,4 +1,4 @@
-name: Build lml Auto APK
+name: Build LML Auto APK
 on:
   push:
   workflow_dispatch:
@@ -29,5 +29,5 @@ jobs:
           ./gradlew --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: lml-Auto-apk
+          name: LML-Auto-apk
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
