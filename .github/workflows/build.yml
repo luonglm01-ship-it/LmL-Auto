@@ -1,6 +1,8 @@
-name: Build LML Auto APK
+name: Build LML Auto
+
 on:
   push:
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
@@ -8,26 +10,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Giai nen file zip o thu muc goc
-        run: |
-          rm -rf work && mkdir -p work
-          ZIP=$(ls ./*.zip | grep -i lml | head -n 1)
-          [ -z "$ZIP" ] && ZIP=$(ls ./*.zip | head -n 1)
-          echo "Dung file: $ZIP"
-          unzip -o -q "$ZIP" -d work
-          P=$(dirname "$(find work -name settings.gradle.kts | head -n 1)")
-          echo "PROJECT_DIR=$P" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build debug APK
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+        with:
+          gradle-version: 8.7
+
+      - name: Build debug APK (CarDeck + LML Auto)
+        run: gradle :app:assembleDebug --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
-          name: LML-Auto-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          name: LMLAuto-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
