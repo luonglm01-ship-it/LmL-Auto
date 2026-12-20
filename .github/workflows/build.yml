@@ -20,10 +20,27 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Tìm mã nguồn (zip hoặc đã giải nén)
+        run: |
+          if [ -f LMLAuto.zip ]; then
+            mkdir -p work
+            unzip -q -o LMLAuto.zip -d work
+            echo "DIR=work/LMLAuto" >> "$GITHUB_ENV"
+          elif [ -f settings.gradle.kts ]; then
+            echo "DIR=." >> "$GITHUB_ENV"
+          elif [ -f LMLAuto/settings.gradle.kts ]; then
+            echo "DIR=LMLAuto" >> "$GITHUB_ENV"
+          else
+            echo "Không thấy mã nguồn LML Auto. Các file đang có:"
+            ls -la
+            exit 1
+          fi
+
       - name: Build debug APK (CarDeck + LML Auto)
-        run: gradle :app:assembleDebug --stacktrace
+        working-directory: ${{ env.DIR }}
+        run: gradle :app:assembleDebug --console=plain
 
       - uses: actions/upload-artifact@v4
         with:
           name: LMLAuto-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.DIR }}/app/build/outputs/apk/debug/app-debug.apk
